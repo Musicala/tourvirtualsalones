@@ -1,0 +1,172 @@
+/* =================================================================
+   MUSICALA · RECORRIDO 360° / FOTOGRÁFICO — estilos del visor
+================================================================= */
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body.t360 { background: #1b1820; }
+
+/* Fondo desenfocado con la foto actual */
+.t360-backdrop {
+  position: fixed; inset: -40px; z-index: 0;
+  background: center / cover no-repeat;
+  filter: blur(28px) saturate(1.1) brightness(.75);
+  transform: scale(1.1);
+  transition: background-image .6s ease;
+}
+#pano { position: fixed; inset: 0; z-index: 1; background: transparent; }
+#pano .pnlm-container { background: transparent; }
+.pnlm-load-box { border-radius: 16px; background: rgba(20,18,24,.7); font-family: var(--font-ui); }
+
+/* Viñeta para que los textos se lean sobre cualquier foto */
+body.t360::after {
+  content: ''; position: fixed; inset: 0; z-index: 2; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(20,18,24,.55) 0, transparent 140px),
+    linear-gradient(0deg, rgba(20,18,24,.7) 0, transparent 260px);
+}
+
+/* ---------- Barra superior ---------- */
+.t360-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px;
+  pointer-events: none;
+}
+.t360-bar > * { pointer-events: auto; }
+.t360-bar .iconbtn, .t360-bar .pill {
+  background: rgba(255,255,255,.14); color: #fff;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,.25); border-radius: 14px;
+}
+.t360-bar .iconbtn { width: 44px; height: 44px; display: grid; place-items: center; font-size: 1.2rem; text-decoration: none; }
+.t360-bar .pill { height: 42px; padding: 0 16px; font-weight: 800; }
+.t360-bar .pill:hover, .t360-bar .iconbtn:hover { background: rgba(255,255,255,.26); }
+.t360-bar .pill.is-active { background: var(--primary); color: var(--primary-ink); border-color: transparent; }
+.t360-title { display: flex; flex-direction: column; line-height: 1.05; margin-right: auto; color: #fff; }
+.t360-brand { font-family: var(--font-brand); font-size: 1.9rem; }
+.t360-scene { font-weight: 800; font-size: .78rem; opacity: .85; }
+
+/* ---------- Ficha del espacio ---------- */
+.t360-info {
+  position: fixed; left: 16px; bottom: 150px; z-index: 15;
+  display: flex; align-items: flex-start; gap: 12px;
+  max-width: min(440px, calc(100vw - 32px));
+  padding: 14px 16px; border-radius: 20px;
+  background: rgba(255,253,249,.94); backdrop-filter: blur(12px);
+  box-shadow: 0 18px 40px rgba(0,0,0,.3);
+  animation: t360in .5s cubic-bezier(.2,.9,.3,1.2) both;
+}
+@keyframes t360in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.t360-info__icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: 0 0 auto; color: var(--ink); }
+.t360-info__icon svg { width: 24px; height: 24px; }
+.t360-info__text { min-width: 0; }
+.t360-info__kicker { margin: 0; font-size: .7rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.t360-info__name { margin: 2px 0 4px; font-family: var(--font-head); font-weight: 700; font-size: 1.35rem; line-height: 1.1; color: var(--ink); }
+.t360-info__desc { margin: 0; font-size: .86rem; line-height: 1.45; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.t360-info__badge { flex: 0 0 auto; align-self: flex-start; padding: 3px 9px; border-radius: 999px; font-size: .66rem; font-weight: 900; background: var(--bg); color: var(--ink-soft); border: 1px solid var(--line); }
+.t360-info__badge[data-kind="pano"] { background: var(--accent); color: #ffffff; border-color: transparent; }
+.t360-info__badge[data-kind="photo"] { background: #ece6ff; color: var(--primary-ink); border-color: transparent; }
+
+/* ---------- Mini-plano ---------- */
+.t360-map {
+  position: fixed; right: 16px; top: 76px; z-index: 15; margin: 0;
+  width: 92px; padding: 8px 8px 6px; border-radius: 16px;
+  background: rgba(255,253,249,.92); backdrop-filter: blur(10px);
+  box-shadow: 0 12px 30px rgba(0,0,0,.28);
+}
+.t360-map svg { display: block; width: 100%; height: auto; }
+.t360-map rect { fill: var(--c); opacity: .45; stroke: #fff; stroke-width: .8; transition: opacity .2s; }
+.t360-map rect.is-node { opacity: .7; cursor: pointer; }
+.t360-map rect.is-door { opacity: 1; cursor: pointer; stroke: var(--primary); stroke-width: 2; }
+.t360-map rect.is-here { opacity: 1; stroke: var(--ink); stroke-width: 2.5; }
+.t360-map rect[data-go]:hover { opacity: 1; }
+.t360-map__you { fill: var(--accent-2); stroke: #fff; stroke-width: 2; pointer-events: none; }
+.t360-map__pulse { fill: none; stroke: var(--accent-2); stroke-width: 2; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: t360pulse 1.8s ease-out infinite; }
+@keyframes t360pulse { from { transform: scale(1); opacity: .8; } to { transform: scale(3); opacity: 0; } }
+.t360-map figcaption { margin-top: 4px; text-align: center; font-size: .58rem; font-weight: 900; color: var(--ink-soft); line-height: 1.2; }
+
+/* ---------- Puertas ---------- */
+.t360-doors { position: fixed; left: 0; right: 0; bottom: 0; z-index: 16; padding: 0 16px 16px; }
+.t360-doors__label { margin: 0 0 6px 2px; font-size: .7rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.8); }
+.t360-doors__list { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.t360-doors__list::-webkit-scrollbar { display: none; }
+.t360-door {
+  flex: 0 0 auto; scroll-snap-align: start;
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 14px 6px 6px; border-radius: 16px; cursor: pointer;
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  color: #fff; font: inherit; font-weight: 800; font-size: .86rem;
+  transition: transform .2s ease, background .2s;
+}
+.t360-door:hover, .t360-door:focus-visible { background: rgba(255,255,255,.95); color: var(--ink); transform: translateY(-3px); outline: none; }
+.t360-door__img { position: relative; width: 64px; height: 46px; border-radius: 11px; background-size: cover; background-position: center; flex: 0 0 auto; }
+.t360-door__arrow { position: absolute; right: -6px; bottom: -6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: var(--primary-ink); font-size: .85rem; font-weight: 900; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.t360-door__txt { white-space: nowrap; }
+
+/* ---------- Puertas dentro de la foto (hotspots) ---------- */
+.pnlm-hotspot-base.t360-hs {
+  display: flex; align-items: center; gap: 8px;
+  width: auto; height: auto; padding: 6px 14px 6px 6px;
+  background: rgba(255,255,255,.95); border-radius: 999px;
+  box-shadow: 0 10px 26px rgba(0,0,0,.35);
+  font-family: var(--font-ui); font-weight: 800; font-size: .82rem; color: var(--ink);
+  white-space: nowrap; cursor: pointer;
+  transform-origin: center; transition: box-shadow .2s;
+}
+.pnlm-hotspot-base.t360-hs:hover { box-shadow: 0 0 0 4px rgba(87,41,255,.55), 0 10px 26px rgba(0,0,0,.35); }
+.t360-hs__arrow { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: var(--primary-ink); font-weight: 900; animation: t360bob 1.6s ease-in-out infinite; }
+@keyframes t360bob { 50% { transform: translateY(-3px); } }
+
+.t360-hint {
+  position: fixed; left: 50%; top: 80px; transform: translateX(-50%); z-index: 14;
+  margin: 0; padding: 8px 14px; border-radius: 999px;
+  background: rgba(20,18,24,.6); color: #fff; font-size: .8rem; font-weight: 700;
+  white-space: nowrap; pointer-events: none; transition: opacity .6s;
+}
+.t360-hint.is-hidden { opacity: 0; }
+
+/* ---------- Panel lateral de espacios ---------- */
+.t360-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 40;
+  width: min(360px, 88vw);
+  background: var(--bg);
+  box-shadow: -16px 0 40px rgba(0,0,0,.35);
+  display: flex; flex-direction: column;
+  animation: t360slide .25s ease both;
+}
+@keyframes t360slide { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.t360-panel[hidden] { display: none; }
+.t360-panel__head { display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 10px; }
+.t360-panel__head h2 { font-family: var(--font-head); font-weight: 600; font-size: 1.4rem; margin: 0; }
+.t360-panel__head .iconbtn { width: 38px; height: 38px; border-radius: 12px; }
+.t360-panel__floors { display: flex; gap: 8px; padding: 0 18px 12px; }
+.t360-panel__list { flex: 1; overflow-y: auto; padding: 4px 14px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+.t360-item { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 6px 6px 10px; border-radius: 16px; background: #fff; border: 1px solid var(--line); cursor: pointer; font: inherit; color: var(--ink); text-align: left; transition: transform .2s, box-shadow .2s, border-color .2s; }
+.t360-item:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--primary); }
+.t360-item.is-current { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+.t360-item__img { display: block; height: 78px; border-radius: 11px; background-size: cover; background-position: center; }
+.t360-item__name { padding: 0 4px; font-weight: 800; font-size: .8rem; line-height: 1.2; }
+.t360-item__tag { position: absolute; top: 10px; left: 10px; padding: 2px 7px; border-radius: 999px; font-size: .6rem; font-weight: 900; background: rgba(255,255,255,.92); color: var(--ink-soft); }
+.t360-item__tag[data-kind="pano"] { background: var(--accent); color: #ffffff; }
+
+.overlay[hidden] { display: none; }
+.overlay { position: fixed; inset: 0; z-index: 30; background: rgba(20,20,28,.45); }
+
+/* ---------- Móvil ---------- */
+@media (max-width: 720px) {
+  .t360-bar .pill .txt { display: none; }
+  .t360-bar .pill { width: 44px; padding: 0; }
+  .t360-info { left: 12px; right: 12px; bottom: 132px; max-width: none; padding: 12px; }
+  .t360-info__name { font-size: 1.1rem; }
+  .t360-info__desc { -webkit-line-clamp: 1; }
+  .t360-map { width: 70px; top: 72px; right: 12px; }
+  .t360-doors { padding: 0 12px 12px; }
+  .t360-door { font-size: .78rem; }
+  .t360-door__img { width: 54px; height: 40px; }
+  .t360-hint { top: 130px; bottom: auto; font-size: .7rem; white-space: normal; text-align: center; width: max-content; max-width: calc(100vw - 120px); }
+  .pnlm-hotspot-base.t360-hs .t360-hs__txt { display: none; }
+  .pnlm-hotspot-base.t360-hs { padding: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .t360-hs__arrow, .t360-map__pulse { animation: none; }
+}

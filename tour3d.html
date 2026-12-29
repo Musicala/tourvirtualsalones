@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Maqueta 3D interactiva de la sede de Musicala, escuela de artes en Bogotá." />
+  <title>Maqueta 3D · Musicala</title>
+
+  <link rel="icon" type="image/png" href="assets/brand/favicon.png" />
+  <meta name="theme-color" content="#220A63" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Roboto:wght@100;300;400;500;700;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="tour3d.css?v=15" />
+
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <link rel="stylesheet" href="visita.css?v=15" />
+</head>
+<body class="t3d">
+  <div id="scene3d" class="t3d-canvas" aria-label="Maqueta 3D de la sede"></div>
+
+  <!-- Carga -->
+  <div class="t3d-loader" id="loader">
+    <img class="t3d-loader__logo" src="assets/brand/logo-vertical.png" alt="Musicala" />
+    <p class="t3d-loader__txt">Construyendo la sede…</p>
+    <span class="t3d-loader__bar"><span></span></span>
+  </div>
+
+  <!-- Barra superior -->
+  <header class="t3d-bar">
+    <a class="iconbtn" href="index.html" title="Volver al inicio" aria-label="Volver al inicio"><span aria-hidden="true">←</span></a>
+    <div class="t3d-title">
+      <img class="t3d-logo" src="assets/brand/logo-horizontal.png" alt="Musicala" />
+      <span class="t3d-sub">Maqueta 3D de la sede</span>
+    </div>
+    <div class="t3d-seg" role="group" aria-label="Pisos">
+      <button class="t3d-seg__btn is-active" data-floor="all">Todo</button>
+      <button class="t3d-seg__btn" data-floor="1">Piso 1</button>
+      <button class="t3d-seg__btn" data-floor="2">Piso 2</button>
+    </div>
+    <a class="t3d-cta" id="ctaVisit" target="_blank" rel="noopener">Agenda tu visita</a>
+  </header>
+
+  <!-- Acciones flotantes -->
+  <div class="t3d-actions">
+    <button class="pill pill--accent" id="tourBtn">▶ Recorrido guiado</button>
+    <button class="pill" id="resetBtn" title="Vista general" aria-label="Vista general">⤢<span class="txt"> Vista general</span></button>
+    <button class="pill" id="safetyBtn" title="Plan de evacuación" aria-label="Plan de evacuación" aria-pressed="false">✚<span class="txt"> Evacuación</span></button>
+    <button class="pill" id="listBtn" title="Espacios" aria-label="Espacios">☰<span class="txt"> Espacios</span></button>
+  </div>
+
+  <!-- Leyenda -->
+  <div class="t3d-legend" id="legend" aria-label="Leyenda"></div>
+
+  <p class="t3d-hint" id="hint">Arrastra para girar · rueda o pellizca para acercar · toca un salón</p>
+
+  <!-- Ficha del espacio -->
+  <aside class="t3d-card" id="card" hidden aria-live="polite">
+    <button class="t3d-card__close" id="cardClose" aria-label="Cerrar">✕</button>
+    <figure class="t3d-card__media" id="cardMedia" hidden>
+      <img id="cardImg" alt="" />
+      <figcaption>Foto real · toca para ampliar</figcaption>
+    </figure>
+    <div class="t3d-card__thumbs" id="cardThumbs"></div>
+    <div class="t3d-card__head">
+      <span class="t3d-card__icon" id="cardIcon" aria-hidden="true"></span>
+      <div>
+        <p class="t3d-card__kicker" id="cardKicker"></p>
+        <h2 class="t3d-card__name" id="cardName"></h2>
+      </div>
+    </div>
+    <p class="t3d-card__desc" id="cardDesc"></p>
+    <dl class="t3d-card__data" id="cardData"></dl>
+    <ul class="t3d-card__chips" id="cardChips"></ul>
+    <div id="modelLinks"></div>
+    <div class="t3d-card__actions" id="cardActions"></div>
+    <div class="t3d-card__tour" id="cardTour" hidden>
+      <span id="tourStep"></span>
+      <span class="t3d-card__progress"><span id="tourProgress"></span></span>
+      <button class="btn btn--small" id="tourStop">Detener</button>
+    </div>
+  </aside>
+
+  <!-- Visor de fotos -->
+  <div class="t3d-lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
+    <button class="t3d-lightbox__close" id="lbClose" aria-label="Cerrar">✕</button>
+    <button class="t3d-lightbox__nav" id="lbPrev" aria-label="Anterior">‹</button>
+    <img id="lbImg" alt="" />
+    <button class="t3d-lightbox__nav" id="lbNext" aria-label="Siguiente">›</button>
+    <p class="t3d-lightbox__cap" id="lbCap"></p>
+  </div>
+
+  <!-- Leyenda de evacuación -->
+  <div class="t3d-safety" id="safetyLegend" hidden>
+    <strong>Plan de evacuación</strong>
+    <span><i class="sw sw--route"></i>Ruta de evacuación</span>
+    <span><i class="sw sw--ext">🧯</i>Extintor</span>
+    <span><i class="sw sw--bot">✚</i>Botiquín</span>
+    <span><i class="sw sw--exit">⇥</i>Salida / punto de encuentro</span>
+  </div>
+
+  <!-- Lista de espacios -->
+  <aside class="t360-panel" id="listPanel" hidden>
+    <div class="t360-panel__head">
+      <h2>Espacios</h2>
+      <button class="iconbtn" id="listClose" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="t360-panel__list" id="listItems"></div>
+  </aside>
+  <div class="overlay" id="listOverlay" hidden></div>
+
+  <script src="data.js?v=15"></script>
+  <script src="visita.js?v=15"></script>
+  <script type="module" src="tour3d.js?v=15"></script>
+</body>
+</html>

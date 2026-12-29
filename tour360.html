@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recorrido en fotos · Musicala</title>
+
+  <link rel="icon" type="image/png" href="assets/brand/favicon.png" />
+  <meta name="theme-color" content="#220A63" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Roboto:wght@100;300;400;500;700;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/vendor/pannellum.css" />
+  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="tour360.css?v=15" />
+  <link rel="stylesheet" href="visita.css?v=15" />
+</head>
+<body class="t360">
+  <!-- Fondo: la misma foto, desenfocada, para que nunca se vea vacío -->
+  <div class="t360-backdrop" id="backdrop" aria-hidden="true"></div>
+  <div id="pano" aria-label="Vista del espacio: arrastra para mirar alrededor"></div>
+
+  <!-- Barra superior -->
+  <header class="t360-bar">
+    <a class="iconbtn" href="index.html" title="Volver al inicio" aria-label="Volver al inicio">
+      <span aria-hidden="true">←</span>
+    </a>
+    <div class="t360-title">
+      <img class="t360-logo" src="assets/brand/logo-horizontal-dark.png" alt="Musicala" />
+      <span class="t360-scene" id="sceneFloor">Recorrido</span>
+    </div>
+    <button class="pill" id="autoBtn" title="Recorrido automático">▶<span class="txt"> Recorrido automático</span></button>
+    <button class="pill" id="listBtn" title="Lista de espacios">☰<span class="txt"> Espacios</span></button>
+  </header>
+
+  <!-- Ficha del espacio actual -->
+  <section class="t360-info" id="info" aria-live="polite">
+    <span class="t360-info__icon" id="infoIcon" aria-hidden="true"></span>
+    <div class="t360-info__text">
+      <p class="t360-info__kicker" id="infoKicker"></p>
+      <h1 class="t360-info__name" id="infoName"></h1>
+      <p class="t360-info__desc" id="infoDesc"></p>
+      <div id="photoLinks"></div>
+    </div>
+    <span class="t360-info__badge" id="infoBadge"></span>
+  </section>
+
+  <!-- Mini-plano del piso -->
+  <figure class="t360-map" id="miniMap" aria-label="Mini-plano"></figure>
+
+  <!-- Puertas: a dónde puedo pasar desde aquí -->
+  <nav class="t360-doors" aria-label="Pasar a otro espacio">
+    <p class="t360-doors__label">Pasar a</p>
+    <div class="t360-doors__list" id="doors"></div>
+  </nav>
+
+  <p class="t360-hint" id="hint">Arrastra la foto o elige otro espacio abajo</p>
+
+  <!-- Panel de lista de espacios -->
+  <aside class="t360-panel" id="listPanel" hidden>
+    <div class="t360-panel__head">
+      <h2>Ir a un espacio</h2>
+      <button class="iconbtn" id="listClose" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="t360-panel__floors">
+      <button class="panel__tab is-active" data-flr="1">Primer piso</button>
+      <button class="panel__tab" data-flr="2">Segundo piso</button>
+    </div>
+    <div class="t360-panel__list" id="listItems"></div>
+  </aside>
+  <div class="overlay" id="listOverlay" hidden></div>
+
+  <script src="assets/vendor/pannellum.js"></script>
+  <script src="data.js?v=15"></script>
+  <script src="visita.js?v=15"></script>
+  <script src="tour360.js?v=15"></script>
+</body>
+</html>
