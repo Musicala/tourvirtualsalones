@@ -221,8 +221,7 @@ function buildScene(id, res) {
     // Zoom limitado: nunca ampliar la foto más de ~1.4x su resolución real
     hfov: Math.max(maxSharpHfov(res, haov), Math.min(haov * 0.8, 70)),
     minHfov: maxSharpHfov(res, haov), maxHfov: haov,
-    // El mostrador de recepción queda a la derecha del encuadre en celular.
-    yaw: id === 'recepcion' && innerWidth < 720 ? haov * 0.24 : -haov * 0.12,
+    yaw: -haov * 0.12,
     // Con muchas puertas (pasillos) solo se usa la barra inferior, para no saturar la foto
     hotSpots: sorted.length > 4 ? [] : sorted.map((to, i) => {
       const yaw = sorted.length === 1 ? 0 : -span / 2 + (span * i) / (sorted.length - 1);
@@ -279,6 +278,10 @@ async function init() {
   });
 
   viewer.on('scenechange', (id) => updateUI(id));
+  // En vertical el visor ajusta el ángulo al cargar. Centrar después el mostrador.
+  viewer.on('load', () => {
+    if (current === 'recepcion' && innerWidth < 720) viewer.setYaw(18, false);
+  });
   viewer.on('mousedown', hideHint);
   viewer.on('touchstart', hideHint);
   updateUI(FIRST_SCENE);
