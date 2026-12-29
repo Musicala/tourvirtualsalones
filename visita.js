@@ -84,6 +84,7 @@ function setupVideos() {
   function playVisit(index) {
     currentIndex = (index + visits.length) % visits.length;
     const visit = visits[currentIndex];
+    dialog.scrollTop = 0;
     const path = '?video=' + visit.key;
     history.replaceState(history.state, '', path);
     try { localStorage.setItem(savedKey, currentIndex); } catch {}

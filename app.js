@@ -205,7 +205,7 @@ function buildFloor(container, floorNum) {
     const st = styleOf(s.type);
     const [title, sub] = s.name.split(':').map((t) => t.trim());
     // Foto real de fondo en salones y espacios de atención
-    const photo = s.visitable || s.type === 'recepcion' || s.type === 'cafeteria' ? photosOf(s.id)[0] : null;
+    const photo = s.visitable || s.type === 'recepcion' || s.type === 'cafeteria' ? thumbnailOf(s.id) : null;
     el.innerHTML = `
       ${photo ? `<span class="space__thumb" style="background-image:url('${photo}')"></span>` : ''}
       <span class="space__badges"></span>
@@ -386,6 +386,12 @@ function openSheet(id) {
   $('#sheetFloor').textContent = `${s.floor === 1 ? 'Primer' : 'Segundo'} piso · ${st.label}`;
   $('#sheetDesc').textContent = s.description;
   roomLinks($('#roomLinks'), id, new URL('index.html#' + id, location.href).href);
+  if (VISIT_SCENES.has(id)) {
+    const gallery = document.createElement('a');
+    gallery.href = 'tour360.html?scene=' + id;
+    gallery.textContent = 'Ver en fotos';
+    $('#roomLinks').prepend(gallery);
+  }
   const photo = photosOf(s.id)[0];
   const original = RESTORED_PHOTOS.get(photo);
   if (original) $('#roomLinks').prepend(originalLink(original, 'Mejorada con IA · Ver original'));
@@ -535,6 +541,8 @@ function enterApp(startId) {
 }
 function goHome() {
   history.replaceState(null, '', location.pathname);
+  state.running = false;
+  state.keys.clear();
   stopPresentation();
   closeAllModals();
   closePanel();

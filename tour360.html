@@ -1,79 +1,83 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Recorrido en fotos · Musicala</title>
-
-  <link rel="icon" type="image/png" href="assets/brand/favicon.png" />
-  <meta name="theme-color" content="#220A63" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Roboto:wght@100;300;400;500;700;900&display=swap" rel="stylesheet" />
-
-  <link rel="stylesheet" href="assets/vendor/pannellum.css" />
-  <link rel="stylesheet" href="styles.css?v=15" />
-  <link rel="stylesheet" href="tour360.css?v=15" />
-  <link rel="stylesheet" href="visita.css?v=15" />
+  <meta name="theme-color" content="#f7f6fc">
+  <link rel="icon" href="assets/brand/favicon.png">
+  <link rel="stylesheet" href="styles.css?v=18">
+  <link rel="stylesheet" href="visita.css?v=18">
+  <link rel="stylesheet" href="tour360.css?v=18">
 </head>
-<body class="t360">
-  <!-- Fondo: la misma foto, desenfocada, para que nunca se vea vacío -->
-  <div class="t360-backdrop" id="backdrop" aria-hidden="true"></div>
-  <div id="pano" aria-label="Vista del espacio: arrastra para mirar alrededor"></div>
-
-  <!-- Barra superior -->
-  <header class="t360-bar">
-    <a class="iconbtn" href="index.html" title="Volver al inicio" aria-label="Volver al inicio">
+<body class="gallery">
+  <header class="bar">
+    <a class="brand" href="index.html" aria-label="Volver al inicio de Musicala">
       <span aria-hidden="true">←</span>
+      <img src="assets/brand/logo-horizontal.png" alt="Musicala">
     </a>
-    <div class="t360-title">
-      <img class="t360-logo" src="assets/brand/logo-horizontal-dark.png" alt="Musicala" />
-      <span class="t360-scene" id="sceneFloor">Recorrido</span>
-    </div>
-    <button class="pill" id="autoBtn" title="Recorrido automático">▶<span class="txt"> Recorrido automático</span></button>
-    <button class="pill" id="listBtn" title="Lista de espacios">☰<span class="txt"> Espacios</span></button>
+    <button id="autoBtn" title="Cambiar de espacio cada 7 segundos" aria-pressed="false">▶ Automático</button>
+    <button id="listBtn" aria-haspopup="dialog" aria-controls="directory">☰ Espacios</button>
   </header>
-
-  <!-- Ficha del espacio actual -->
-  <section class="t360-info" id="info" aria-live="polite">
-    <span class="t360-info__icon" id="infoIcon" aria-hidden="true"></span>
-    <div class="t360-info__text">
-      <p class="t360-info__kicker" id="infoKicker"></p>
-      <h1 class="t360-info__name" id="infoName"></h1>
-      <p class="t360-info__desc" id="infoDesc"></p>
-      <div id="photoLinks"></div>
+  <main class="layout">
+    <article class="stop">
+      <div class="position">
+        <span id="sceneFloor"></span>
+        <button id="planBtn" aria-haspopup="dialog">Ver plano ↗</button>
+        <span id="count"></span>
+      </div>
+      <progress id="progress" aria-label="Avance del recorrido"></progress>
+      <figure id="stagePhoto">
+        <button id="enlarge" aria-label="Ampliar foto">
+          <img id="photo" fetchpriority="high" alt="">
+          <span class="expand" aria-hidden="true">⤢</span>
+        </button>
+        <div id="missing" hidden>
+          <p>Este espacio todavía no tiene foto.</p>
+          <a id="missingLink">Ver en la maqueta 3D ↗</a>
+        </div>
+        <div id="angles" hidden></div>
+      </figure>
+      <div class="caption" aria-live="polite" aria-atomic="true">
+        <span id="infoIcon" aria-hidden="true"></span>
+        <div><h1 id="infoName" tabindex="-1"></h1><p id="infoDesc"></p></div>
+      </div>
+      <nav class="steps" aria-label="Recorrido guiado">
+        <button id="prev"><span aria-hidden="true">←</span><span>Anterior<small id="prevName"></small></span></button>
+        <button id="next"><span><span id="nextLabel">Siguiente</span><small id="nextName"></small></span><span aria-hidden="true">→</span></button>
+      </nav>
+      <div class="connection" id="connection" aria-label="Cómo llegar a la siguiente parada"></div>
+      <div class="resources">
+        <div id="credits"></div>
+        <div id="photoLinks"></div>
+        <a id="model">Ubicar en la maqueta 3D ↗</a>
+      </div>
+    </article>
+    <aside id="rail" aria-label="Espacios de la sede"></aside>
+  </main>
+  <dialog id="directory" aria-labelledby="listTitle">
+    <div class="directory-head">
+      <h2 id="listTitle">Espacios</h2>
+      <button aria-label="Cerrar" id="closeList">✕</button>
     </div>
-    <span class="t360-info__badge" id="infoBadge"></span>
-  </section>
-
-  <!-- Mini-plano del piso -->
-  <figure class="t360-map" id="miniMap" aria-label="Mini-plano"></figure>
-
-  <!-- Puertas: a dónde puedo pasar desde aquí -->
-  <nav class="t360-doors" aria-label="Pasar a otro espacio">
-    <p class="t360-doors__label">Pasar a</p>
-    <div class="t360-doors__list" id="doors"></div>
-  </nav>
-
-  <p class="t360-hint" id="hint">Arrastra la foto o elige otro espacio abajo</p>
-
-  <!-- Panel de lista de espacios -->
-  <aside class="t360-panel" id="listPanel" hidden>
-    <div class="t360-panel__head">
-      <h2>Ir a un espacio</h2>
-      <button class="iconbtn" id="listClose" aria-label="Cerrar">✕</button>
+    <div id="contents">
+      <div class="tabs" role="group" aria-label="Elegir piso">
+        <button data-floor="1">Primer piso</button>
+        <button data-floor="2">Segundo piso</button>
+      </div>
+      <div class="directory-body">
+        <div id="plan" aria-label="Plano de la sede"></div>
+        <nav id="list" aria-label="Elegir espacio"></nav>
+      </div>
     </div>
-    <div class="t360-panel__floors">
-      <button class="panel__tab is-active" data-flr="1">Primer piso</button>
-      <button class="panel__tab" data-flr="2">Segundo piso</button>
-    </div>
-    <div class="t360-panel__list" id="listItems"></div>
-  </aside>
-  <div class="overlay" id="listOverlay" hidden></div>
-
-  <script src="assets/vendor/pannellum.js"></script>
-  <script src="data.js?v=16"></script>
-  <script src="visita.js?v=16"></script>
-  <script src="tour360.js?v=17"></script>
+  </dialog>
+  <dialog id="zoom" aria-label="Foto ampliada">
+    <button id="dismissPhoto" aria-label="Cerrar foto">✕</button>
+    <div id="panPhoto"><img id="largePhoto" alt=""></div>
+    <button id="zoomLevel" aria-pressed="false">Acercar +</button>
+  </dialog>
+  <script src="data.js?v=18"></script>
+  <script src="visita.js?v=18"></script>
+  <script src="tour360.js?v=18"></script>
 </body>
 </html>

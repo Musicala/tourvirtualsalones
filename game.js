@@ -212,12 +212,13 @@ function gameLoop(time) {
     // Animación de caminar + hacia dónde mira (en coordenadas de pantalla)
     const a = rectOf(game.lastPos.x, game.lastPos.y, 0, 0), b = rectOf(state.pos.x, state.pos.y, 0, 0);
     const moved = Math.hypot(b.left - a.left, b.top - a.top) > 0.00005;
+    if (moved && !$('#bubble').hidden) placeBubble();
     dom.avatar.classList.toggle('is-walking', moved);
     if (Math.abs(b.left - a.left) > 0.00005) game.facing = b.left > a.left ? 1 : -1;
     dom.avatar.style.setProperty('--face', game.facing);
     game.lastPos = { ...state.pos };
   }
-  requestAnimationFrame(gameLoop);
+  if (!dom.app.hidden) game.frame = requestAnimationFrame(gameLoop);
 }
 
 /* Llegada al destino de una caminata */
@@ -308,20 +309,43 @@ function showBubble(s, say, isNew) {
     actions.push(`<button data-g="floor">${state.floor === 1 ? 'Subir al 2.º piso ⬆' : 'Bajar al 1.er piso ⬇'}</button>`);
   } else if (s.type !== 'entrada') {
     actions.push(`<button data-g="sheet">Ver ficha</button>`);
-    if (VISIT_SCENES.has(s.id) && photosOf(s.id).length && s.type !== 'pasillo') actions.push(`<a href="tour360.html?scene=${s.id}">Ver foto</a>`);
+    if (VISIT_SCENES.has(s.id)) actions.push(`<a href="tour360.html?scene=${s.id}">Ver foto</a>`);
   }
   $('#bubbleActions').innerHTML = actions.join('');
   $('#bubbleActions').querySelector('[data-g="sheet"]')?.addEventListener('click', () => { hideBubble(); openSheet(s.id); });
   $('#bubbleActions').querySelector('[data-g="floor"]')?.addEventListener('click', () => { hideBubble(); toggleFloor(); react(byId(SPACES.find((x) => x.type === 'escaleras' && x.floor === state.floor).id), { silent: true }); });
   b.hidden = false;
+  b.scrollTop = 0;
   b.classList.remove('is-in'); void b.offsetWidth; b.classList.add('is-in');
-  // Abre la burbuja hacia el lado con más espacio
-  const r = rectOf(state.pos.x, state.pos.y, 0, 0);
-  b.dataset.side = r.left > 0.6 ? 'left' : r.left < 0.2 ? 'right' : 'center';
-  b.dataset.v = r.top < 0.25 ? 'below' : 'above';
+  placeBubble();
   clearTimeout(game.bubbleTimer);
   game.bubbleTimer = setTimeout(hideBubble, 9000);
 }
+// El avatar se puede mover hasta el borde. Limitar la burbuja al área útil
+// del escenario, también cuando se gira el teléfono con un salón abierto.
+function placeBubble() {
+  const bubble = $('#bubble');
+  if (!bubble || bubble.hidden) return;
+  const anchor = dom.avatar.getBoundingClientRect();
+  const stage = $('.stage');
+  const bounds = stage.getBoundingClientRect();
+  const padding = getComputedStyle(stage);
+  const left = anchor.left + anchor.width / 2;
+  const top = bounds.top + parseFloat(padding.paddingTop);
+  const bottom = bounds.bottom - parseFloat(padding.paddingBottom);
+  const above = anchor.top - top;
+  const below = bottom - anchor.bottom;
+  bubble.dataset.v = above >= below ? 'above' : 'below';
+  const margin = 8;
+  const width = bubble.offsetWidth;
+  const rightEdge = $('#dpad').getBoundingClientRect().left;
+  const right = isWide() && rightEdge >= width + margin ? rightEdge - margin : innerWidth - margin;
+  const shift = clamp(left, margin + width / 2, right - width / 2) - left;
+  bubble.style.setProperty('--shift', shift + 'px');
+  bubble.style.setProperty('--available', Math.max(90, Math.max(above, below) - 16) + 'px');
+}
+addEventListener('resize', placeBubble);
+addEventListener('blur', () => state.keys.clear());
 function hideBubble() { const b = $('#bubble'); if (b) b.hidden = true; }
 
 /* ----------------------------------------------------------------
@@ -481,14 +505,35 @@ function startGame() {
   buildMuteButton();
   bindSpaces();
   game.lastPos = { ...state.pos };
-  requestAnimationFrame(gameLoop);
-  // Saludo al entrar al recorrido
+  if (!dom.app.hidden) game.frame = requestAnimationFrame(gameLoop);
+  // El movimiento se detiene al salir y se reinicia solo al entrar.
+  const leave = goHome;
+  goHome = function () {
+    hideBubble();
+    cancelAnimationFrame(game.frame);
+    game.lastTime = 0;
+    game.path = [];
+    game.target = null;
+    game.pendingFloorTarget = null;
+    clearRoute();
+    leave();
+  };
   const enter = enterApp;
   enterApp = function (startId) {
+    const wasHidden = dom.app.hidden;
     enter(startId);
+    if (wasHidden) {
+      game.lastPos = { ...state.pos };
+      cancelAnimationFrame(game.frame);
+      game.frame = requestAnimationFrame(gameLoop);
+    }
     if (state.presenting || location.hash) return;
-    setTimeout(() => react(byId(startId), { silent: true }), 350);
-    setTimeout(() => showBubble(byId('entrada'), REACTIONS.entrada.say, false), 400);
+    setTimeout(() => {
+      if (dom.app.hidden || state.presenting || game.path.length || state.near?.id !== startId) return;
+      const start = byId(startId);
+      react(start, { silent: true });
+      showBubble(start, REACTIONS[start.type]?.say, false);
+    }, 350);
   };
 }
 

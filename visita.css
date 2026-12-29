@@ -51,8 +51,6 @@ body:has(#cinema[open]) { overflow:hidden }
 #cinema [aria-current="true"] { background:#5d2aea; color:white }
 .visit-links .contact-link { background:#ddf8ec; color:#086044 }
 .visit-links { margin:10px 0 }
-.t360-info .visit-links { font-size:.78rem; margin-bottom:0; gap:4px }
-.t360-info .visit-links>* { padding:7px 10px }
 @media(max-width:1000px) {
   .intro { padding-left:4% }
   .intro h1 { font-size:5.4vw }
@@ -96,14 +94,44 @@ body:has(#cinema[open]) { overflow:hidden }
 }
 
 #cinema .visit-links .contact-link { background:#ddf8ec; color:#086044 }
-#infoBadge[data-kind="photo"] { color:#482694 }
-@media(max-width:720px) {
-  #hint { left:12px; transform:none; top:84px; max-width:calc(100vw - 112px) }
-  #infoBadge { display:none }
-  #photoLinks>* { padding:8px; font-size:.76rem }
-}
 @media(max-height:520px) and (orientation:landscape) {
-  #info { max-height:35dvh; overflow:auto; bottom:96px }
-  #miniMap,#hint { display:none }
   #movie { max-height:60dvh }
+}
+
+body[data-screen="home"] { min-height:100dvh; height:auto }
+#cinema { scrollbar-width:thin; overflow-y:auto; scroll-padding:64px 0 16px }
+#cinema button,#cinema a,.visit-links>* { min-height:44px; touch-action:manipulation }
+#cinema a,.visit-links>a { display:inline-flex; align-items:center; justify-content:center }
+#cinema #dismiss { display:grid; place-items:center; min-width:44px; min-height:44px; border-radius:50% }
+@media (max-width:760px) {
+  .visit-bar { padding-top:env(safe-area-inset-top); height:calc(70px + env(safe-area-inset-top)) }
+  .home .visit-contact,.address a { min-height:44px; display:inline-flex; align-items:center }
+  .address { padding-bottom:max(18px,env(safe-area-inset-bottom)) }
+  #cinema { width:min(96%,530px); max-width:96vw; padding:0 12px 12px; max-height:94dvh; border-radius:18px }
+  .movie-bar { position:sticky; top:0; z-index:2; padding-block:6px; background:#fff; margin-bottom:4px }
+  #cinema h2 { font-size:1.16rem }
+  #cinema .movie-controls { flex-wrap:wrap; gap:5px; font-size:.84rem }
+  #cinema .movie-controls #prevMovie,#cinema .movie-controls #nextMovie { font-size:1.2rem }
+  #cinema .movie-controls button { padding:0 8px; min-width:44px; white-space:nowrap }
+  #cinema #openMovie { margin-left:auto }
+  #cinema #movie.portrait { aspect-ratio:auto; height:min(41dvh,450px) }
+  #cinema #playlist,#cinema #related:not(:empty),#cinema .visit-links { display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:.84rem }
+  #cinema #playlist button:first-child,#movieLinks .contact-link { grid-column:1/-1 }
+  #cinema #playlist button,#cinema #related a,#movieLinks>* { padding:8px 6px }
+}
+@media (max-height:520px) and (orientation:landscape) {
+  #cinema[open] { width:min(96vw,940px); max-width:none; max-height:96dvh; padding:0 10px 12px; column-gap:14px; display:grid; grid-template-columns:1.35fr minmax(252px,1fr); align-items:start; grid-template-rows:auto auto auto auto 1fr }
+  #cinema .movie-bar { grid-column:2; position:sticky; background:#fff; top:0; z-index:1; padding-block:4px }
+  #cinema h2 { font-size:1rem }
+  #cinema .movie-controls #openMovie { margin-left:0 }
+  #cinema #movie, #cinema #movie.portrait { grid-column:1; grid-row:1/6; height:calc(96dvh - 24px); margin-top:10px; max-height:none; position:sticky; top:10px; aspect-ratio:auto }
+  #cinema .movie-controls,#cinema #playlist,#cinema #related,#cinema #movieLinks { grid-column:2; margin-top:5px; gap:6px; font-size:.8rem }
+  #cinema button,#cinema #related a,#cinema .visit-links>* { padding:7px 10px }
+}
+@media(max-height:520px) and (max-width:620px) and (orientation:landscape) {
+  #cinema[open] { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+}
+@media(prefers-reduced-motion:reduce) {
+  .home a,.home button { transition:none }
+  .home a:hover { transform:none }
 }

@@ -47,10 +47,11 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
    Escena, cámara, renderizadores
 ---------------------------------------------------------------- */
 const host = $('#scene3d');
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const compactView = matchMedia('(max-width: 820px), (max-height: 520px)');
+const renderer = new THREE.WebGLRenderer({ antialias: !compactView.matches, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, compactView.matches ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !compactView.matches;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -73,7 +74,7 @@ controls.dampingFactor = 0.08;
 controls.maxPolarAngle = Math.PI * 0.47;
 controls.minDistance = 4;
 controls.maxDistance = 70;
-controls.autoRotate = !reduceMotion;
+controls.autoRotate = !reduceMotion && !compactView.matches;
 controls.autoRotateSpeed = 0.35;
 
 /* Luces cálidas + sombra suave */
@@ -147,7 +148,8 @@ function buildSpace(s) {
     const st = styleOf(s.type);
     const el = document.createElement('button');
     el.className = 't3d-label';
-    const photo = photosOf(s.id)[0];
+    el.setAttribute('aria-label', s.name);
+    const photo = thumbnailOf(s.id);
     el.innerHTML = `<span class="t3d-label__dot" style="background:#${(COLORS[s.type] ?? 0xdddddd).toString(16).padStart(6, '0')}">${st.icon}</span>${shortName(s)}`
       + (photo ? ` <span class="t3d-label__cam" aria-hidden="true">📷</span><span class="t3d-label__thumb"><img src="${photo}" alt="" loading="lazy"></span>` : '');
     el.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -282,7 +284,10 @@ function setFloorOpacity(f, op) {
 
 function setFloorMode(mode, { fly = true } = {}) {
   floorMode = mode;
-  document.querySelectorAll('.t3d-seg__btn').forEach((b) => b.classList.toggle('is-active', b.dataset.floor === mode));
+  document.querySelectorAll('.t3d-seg__btn').forEach((button) => {
+    button.classList.toggle('is-active', button.dataset.floor === mode);
+    button.setAttribute('aria-pressed', String(button.dataset.floor === mode));
+  });
   tween(floorAnim, FLOOR_LAYOUT[mode], 700, () => {
     floors[1].position.x = floorAnim.x1;
     floors[2].position.x = floorAnim.x2;
@@ -333,9 +338,19 @@ function overview(ms) {
   const aspect = innerWidth / innerHeight;
   const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   // Medio ancho / medio alto de lo que debe verse (metros), con margen
-  const halfW = both ? (aspect < 1 ? 17 : 13) : (aspect < 1 ? 8.5 : 6.5), halfH = 11;
+  const halfW = both ? (aspect < 1 ? 17 : 13) : (aspect < 1 ? 8.5 : 6.5);
+  const halfH = compactView.matches && aspect > 1 ? 14 : 11;
   const reach = Math.max(halfH / tanV, halfW / (tanV * aspect)) * 1.15;
+  controls.maxDistance = Math.max(70, reach + 1);
+  // Al encuadrar ambos pisos en vertical, la cámara puede quedar más allá de la niebla.
+  scene.fog.near = Math.max(60, reach + 18);
+  scene.fog.far = scene.fog.near + 60;
   const dir = new THREE.Vector3(aspect < 1 ? 0.12 : 0.35, 0.9, 0.62).normalize();
+  if (compactView.matches && both && aspect < 1) {
+    // Evita que las esquinas de los dos pisos queden fuera del encuadre.
+    dir.x = 0;
+    dir.normalize();
+  }
   flyTo(dir.multiplyScalar(reach), new THREE.Vector3(0, 0, 0.5), ms);
 }
 
@@ -345,7 +360,7 @@ function focusSpace(s) {
   const c = r.group.position.clone();
   c.x += FLOOR_LAYOUT[floorMode][s.floor === 1 ? 'x1' : 'x2'];
   const size = Math.max(s.w, s.h) * S;
-  const mobile = innerWidth < 720;
+  const mobile = innerWidth < 720 && innerHeight > 520;
   const dist = size * 1.9 + 6;
   const dir = new THREE.Vector3(0.45, 1.0, 0.8).normalize();
   // Desplaza el encuadre para que la ficha no tape el salón:
@@ -364,6 +379,7 @@ let selected = null;
 let hovered = null;
 
 function highlight(id, on, color = 0x000000) {
+  needsRender = true;
   const r = records[id];
   if (!r) return;
   r.slab.material.emissive.setHex(on ? color : 0x000000);
@@ -381,7 +397,7 @@ function select(id, { fromTour = false } = {}) {
   hideHint();
 
   const needed = String(s.floor);
-  if (floorMode !== 'all' && floorMode !== needed) setFloorMode(needed, { fly: false });
+  if ((compactView.matches || floorMode !== 'all') && floorMode !== needed) setFloorMode(needed, { fly: false });
   focusSpace(s);
   showCard(s, fromTour);
   history.replaceState(null, '', '#' + id);
@@ -504,6 +520,9 @@ function buildSafety() {
     SAFETY[f].items.forEach((it) => {
       const el = document.createElement('div');
       el.className = `t3d-marker t3d-marker--${it.kind}`;
+      el.title = it.label;
+      el.setAttribute('aria-label', it.label);
+      el.setAttribute('role', 'img');
       el.innerHTML = `<i>${ICONS[it.kind]}</i>${it.label}`;
       const o = new CSS2DObject(el);
       o.position.set(toX(it.x), VIEW3D.wallH + 0.3, toZ(it.y));
@@ -540,6 +559,7 @@ function stepSafety(now) {
 }
 
 function setSafety(on) {
+  needsRender = true;
   safety.on = on;
   document.body.classList.toggle('is-safety', on);
   $('#safetyBtn').setAttribute('aria-pressed', String(on));
@@ -606,7 +626,7 @@ function tourStepGo() {
   tourStart = performance.now();
   tourTimer = setTimeout(() => {
     tourIndex++;
-    if (tourIndex >= TOUR_SEQUENCE.length) { stopTour(); deselect(); setFloorMode('all'); return; }
+    if (tourIndex >= TOUR_SEQUENCE.length) { stopTour(); deselect(); setFloorMode(compactView.matches ? '1' : 'all'); return; }
     tourStepGo();
   }, CONFIG.tourStepMs);
 }
@@ -634,7 +654,7 @@ function buildList() {
     items.forEach((s) => {
       const st = styleOf(s.type);
       const hex = '#' + (COLORS[s.type] ?? 0xdddddd).toString(16).padStart(6, '0');
-      const photo = photosOf(s.id)[0];
+      const photo = thumbnailOf(s.id);
       const [title, sub] = s.name.split(':').map((t) => t.trim());
       const b = document.createElement('button');
       b.className = 't3d-item';
@@ -699,21 +719,56 @@ addEventListener('keydown', (e) => {
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio, compactView.matches ? 1.5 : 2));
   renderer.setSize(innerWidth, innerHeight);
   labelRenderer.setSize(innerWidth, innerHeight);
+  needsRender = true;
+  if (selected) focusSpace(records[selected].space);
+  else overview(300);
 });
 
 /* ----------------------------------------------------------------
    Bucle + arranque
 ---------------------------------------------------------------- */
+// Reservar espacio para los controles y conservar las etiquetas que caben al girar.
+const labels = Object.values(records).filter(r => r.label);
+const projected = new THREE.Vector3();
+function arrangeLabels() {
+  const occupied = [];
+  const compact = compactView.matches;
+  for (const {label, space} of labels) {
+    const el = label.element;
+    if (!compact || (selected === space.id && !safety.on)) {
+      el.style.visibility = '';
+      continue;
+    }
+    projected.setFromMatrixPosition(label.matrixWorld).project(camera);
+    const x = (projected.x + 1) * innerWidth / 2;
+    const y = (1 - projected.y) * innerHeight / 2;
+    const half = el.offsetWidth / 2 + 2;
+    const fits = String(space.floor) === floorMode || floorMode === 'all';
+    const hidden = (safety.on && compact) || !fits || x < half || x > innerWidth - half || y < 84 || y > innerHeight - 88 ||
+      occupied.some(other => Math.abs(other.x - x) < other.half + half && Math.abs(other.y - y) < 40);
+    el.style.visibility = hidden ? 'hidden' : '';
+    if (!hidden) occupied.push({x, y, half});
+  }
+}
+
+let needsRender = true;
+controls.addEventListener('change', () => { needsRender = true; });
 function frame(now) {
+  requestAnimationFrame(frame);
+  if (document.hidden) return;
+  const animating = tweens.size > 0;
   stepTweens(now);
   stepSafety(now);
   if (tourTimer) $('#tourProgress').style.width = Math.min(100, ((now - tourStart) / CONFIG.tourStepMs) * 100) + '%';
   controls.update();
+  if (!needsRender && !animating && !safety.on) return;
+  needsRender = false;
   renderer.render(scene, camera);
   labelRenderer.render(scene, camera);
-  requestAnimationFrame(frame);
+  arrangeLabels();
 }
 
 buildList();
@@ -723,6 +778,11 @@ controls.target.set(0, 0, 0);
 requestAnimationFrame((t) => {
   frame(t);
   $('#loader').classList.add('is-done');
-  const deep = decodeURIComponent(location.hash.slice(1));
-  if (records[deep]) select(deep); else overview(2200);
+  const deep = location.hash.slice(1);
+  if (compactView.matches) {
+    setFloorMode(String(records[deep]?.space?.floor || 1), { fly: false });
+    $('#hint').textContent = 'Gira con un dedo · Acerca con dos';
+  }
+  if (Object.hasOwn(records, deep)) select(deep);
+  else overview(compactView.matches ? 650 : 2200);
 });

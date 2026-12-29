@@ -323,6 +323,11 @@ const photosOf = (id) => (PHOTOS[id] || []).map((name) => {
   const src = `assets/fotos/${name}.jpg`;
   return restoredBySource.get(src) || src;
 });
+// Miniaturas de 160 × 120 para los planos y listados de espacios.
+function thumbnailOf(id) {
+  const src = photosOf(id)[0];
+  return src?.replace('assets/fotos/', 'assets/fotos/mini/').replace(/\.jpg$/, '.webp');
+}
 const photoLabel = (src) => RESTORED_PHOTOS.has(src) ? 'Mejorada con IA' : 'Foto real';
 
 /* ----------------------------------------------------------------
@@ -372,6 +377,9 @@ const SAFETY = {
 };
 
 // Espacios disponibles en el recorrido fotográfico.
-const VISIT_SCENES = new Set(['entrada', 'recepcion', 'pasillo-central', 'salon-1', 'salon-2', 'salon-3',
-  'salon-4', 'salon-5', 'salon-6', 'cafeteria', 'oficina', 'escaleras-p1', 'escaleras-p2',
-  'pasillo-p2', 'salon-10', 'salon-9', 'salon-8', 'salon-7']);
+const PHOTO_ROUTE = [
+  'entrada', 'recepcion', 'salon-1', 'pasillo-recepcion', 'pasillo-central',
+  'salon-2', 'salon-6', 'cafeteria', 'salon-3', 'salon-4', 'salon-5', 'oficina',
+  'escaleras-p1', 'escaleras-p2', 'salon-10', 'salon-7', 'salon-8',
+];
+const VISIT_SCENES = new Set(PHOTO_ROUTE);
