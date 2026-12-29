@@ -221,7 +221,8 @@ function buildScene(id, res) {
     // Zoom limitado: nunca ampliar la foto más de ~1.4x su resolución real
     hfov: Math.max(maxSharpHfov(res, haov), Math.min(haov * 0.8, 70)),
     minHfov: maxSharpHfov(res, haov), maxHfov: haov,
-    yaw: -haov * 0.12,
+    // El mostrador de recepción queda a la derecha del encuadre en celular.
+    yaw: id === 'recepcion' && innerWidth < 720 ? haov * 0.24 : -haov * 0.12,
     // Con muchas puertas (pasillos) solo se usa la barra inferior, para no saturar la foto
     hotSpots: sorted.length > 4 ? [] : sorted.map((to, i) => {
       const yaw = sorted.length === 1 ? 0 : -span / 2 + (span * i) / (sorted.length - 1);
@@ -320,11 +321,13 @@ function updateUI(id) {
   $('#sceneFloor').textContent = `${n.floor === 1 ? 'Primer' : 'Segundo'} piso`;
   $('#infoIcon').innerHTML = st.icon;
   $('#infoIcon').style.background = colorOf(s || { type: 'pasillo' });
-  $('#infoKicker').textContent = [st.label, s?.area].filter(Boolean).join(' · ');
+  const original = RESTORED_PHOTOS.get(info.url);
+  $('#infoKicker').textContent = [st.label, original ? photoLabel(info.url) : s?.area].filter(Boolean).join(' · ');
   $('#infoName').textContent = s?.name || n.title;
   $('#infoDesc').textContent = s?.description || '';
   roomLinks($('#photoLinks'), id, location.href);
-  $('#infoBadge').textContent = info.kind === 'pano' ? '360°' : info.kind === 'photo' ? 'Foto real' : 'Próximamente';
+  if (original) $('#photoLinks').prepend(originalLink(original));
+  $('#infoBadge').textContent = info.kind === 'pano' ? '360°' : info.kind === 'photo' ? (original ? 'HD' : 'Foto real') : 'Próximamente';
   $('#infoBadge').dataset.kind = info.kind;
   $('#backdrop').style.backgroundImage = `url("${info.url}")`;
 
@@ -382,7 +385,7 @@ function buildList(floor = 1) {
       const b = document.createElement('button');
       b.className = 't360-item' + (id === current ? ' is-current' : '');
       const thumb = info && info.kind !== 'card' ? `background-image:url('${info.url}')` : `background:${colorOf(spaceOf(id) || { type: 'pasillo' })}`;
-      const tag = !info ? '' : info.kind === 'pano' ? '360°' : info.kind === 'photo' ? 'Foto' : 'Pronto';
+      const tag = !info ? '' : info.kind === 'pano' ? '360°' : info.kind === 'photo' ? (RESTORED_PHOTOS.has(info.url) ? 'HD · IA' : 'Foto') : 'Pronto';
       b.innerHTML = `<span class="t360-item__img" style="${thumb}"></span>
         <span class="t360-item__name">${n.title}</span>
         <span class="t360-item__tag" data-kind="${info?.kind}">${tag}</span>`;

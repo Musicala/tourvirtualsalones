@@ -424,14 +424,18 @@ function showCard(s, fromTour) {
   $('#cardMedia').hidden = !photos.length;
   $('#cardThumbs').innerHTML = '';
   if (photos.length) {
-    $('#cardImg').src = photos[0];
-    $('#cardImg').alt = `Foto de ${s.name}`;
+    function showPhoto(src) {
+      $('#cardImg').src = src;
+      $('#cardImg').alt = `${s.name} · ${photoLabel(src)}`;
+      $('#cardMedia figcaption').textContent = photoLabel(src) + ' · toca para ampliar';
+    }
+    showPhoto(photos[0]);
     if (photos.length > 1) photos.forEach((src, i) => {
       const b = document.createElement('button');
       b.className = i === 0 ? 'is-active' : '';
       b.innerHTML = `<img src="${src}" alt="Foto ${i + 1}">`;
       b.addEventListener('click', () => {
-        $('#cardImg').src = src;
+        showPhoto(src);
         $('#cardThumbs').querySelectorAll('button').forEach((x) => x.classList.toggle('is-active', x === b));
       });
       $('#cardThumbs').appendChild(b);
@@ -456,9 +460,16 @@ function openLightbox() {
   $('#lightbox').hidden = false;
 }
 function showLb() {
-  $('#lbImg').src = lb.list[lb.i];
+  const src = lb.list[lb.i];
+  const original = RESTORED_PHOTOS.get(src);
+  $('#lbImg').src = src;
   $('#lbImg').alt = lb.name;
   $('#lbCap').textContent = lb.list.length > 1 ? `${lb.name} · ${lb.i + 1}/${lb.list.length}` : lb.name;
+  if (original) {
+    const link = originalLink(original);
+    link.style.color = 'inherit';
+    $('#lbCap').append(' · Mejorada con IA · ', link);
+  }
   $('#lbPrev').hidden = $('#lbNext').hidden = lb.list.length < 2;
 }
 const lbMove = (d) => { lb.i = (lb.i + d + lb.list.length) % lb.list.length; showLb(); };

@@ -300,7 +300,7 @@ const styleOf = (type) => TYPE_STYLES[type] || DEFAULT_STYLE;
 const colorOf = (space) => space.color || `var(--type-${space.type})`;
 
 /* ----------------------------------------------------------------
-   FOTOS REALES por espacio (assets/fotos/). Tomadas del anexo
+   FOTOS ORIGINALES por espacio (assets/fotos/). Tomadas del anexo
    "Planos Musicala 2026 2.0". La primera es la portada de la ficha.
 ---------------------------------------------------------------- */
 const PHOTOS = {
@@ -313,7 +313,17 @@ const PHOTOS = {
   'cafeteria': ['cafeteria'], 'oficina': ['oficina'],
   'bano-1-p1': ['bano-1'], 'bano-2-p1': ['bano-2'], 'zona-aseo': ['zona-aseo'],
 };
-const photosOf = (id) => (PHOTOS[id] || []).map((f) => `assets/fotos/${f}.jpg`);
+// Las ampliaciones con IA se guardan aparte para poder consultar la toma original.
+const RESTORED_PHOTOS = new Map([
+  ['assets/fotos/recepcion-hd.webp', 'assets/fotos/recepcion.jpg'],
+  ['assets/fotos/escaleras-3-hd.webp', 'assets/fotos/escaleras-3.jpg'],
+]);
+const restoredBySource = new Map([...RESTORED_PHOTOS].map(([hd, original]) => [original, hd]));
+const photosOf = (id) => (PHOTOS[id] || []).map((name) => {
+  const src = `assets/fotos/${name}.jpg`;
+  return restoredBySource.get(src) || src;
+});
+const photoLabel = (src) => RESTORED_PHOTOS.has(src) ? 'Mejorada con IA' : 'Foto real';
 
 /* ----------------------------------------------------------------
    DATOS DE LA SEDE (anexo de infraestructura 2026)

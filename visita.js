@@ -42,6 +42,15 @@ function visitActions(container, url, topic, video) {
   contact.rel = 'noopener';
 }
 
+function originalLink(original, label = 'Ver original') {
+  const link = document.createElement('a');
+  link.href = original;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = label;
+  return link;
+}
+
 function roomLinks(container, id, url) {
   const space = SPACES.find(item => item.id === id);
   const video = visits.find(item => item.rooms.some(number => id === 'salon-' + number));

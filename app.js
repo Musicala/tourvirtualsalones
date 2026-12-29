@@ -387,6 +387,8 @@ function openSheet(id) {
   $('#sheetDesc').textContent = s.description;
   roomLinks($('#roomLinks'), id, new URL('index.html#' + id, location.href).href);
   const photo = photosOf(s.id)[0];
+  const original = RESTORED_PHOTOS.get(photo);
+  if (original) $('#roomLinks').prepend(originalLink(original, 'Mejorada con IA · Ver original'));
   $('#sheetPhoto').hidden = !photo;
   if (photo) { $('#sheetPhoto').src = photo; $('#sheetPhoto').alt = `Foto de ${s.name}`; }
 
