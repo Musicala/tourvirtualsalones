@@ -313,8 +313,9 @@ const PHOTOS = {
   'cafeteria': ['cafeteria'], 'oficina': ['oficina'],
   'bano-1-p1': ['bano-1'], 'bano-2-p1': ['bano-2'], 'zona-aseo': ['zona-aseo'],
 };
-// Las ampliaciones con IA se guardan aparte para poder consultar la toma original.
+// Las versiones con IA se guardan aparte para poder consultar la toma original.
 const RESTORED_PHOTOS = new Map([
+  ['assets/fotos/oficina-ia.webp', 'assets/fotos/oficina.jpg'],
   ['assets/fotos/recepcion-hd.webp', 'assets/fotos/recepcion.jpg'],
   ['assets/fotos/escaleras-3-hd.webp', 'assets/fotos/escaleras-3.jpg'],
 ]);
@@ -328,7 +329,10 @@ function thumbnailOf(id) {
   const src = photosOf(id)[0];
   return src?.replace('assets/fotos/', 'assets/fotos/mini/').replace(/\.jpg$/, '.webp');
 }
-const photoLabel = (src) => RESTORED_PHOTOS.has(src) ? 'Mejorada con IA' : 'Foto real';
+function photoLabel(src) {
+  if (src?.endsWith('-ia.webp')) return 'Recreada con IA';
+  return RESTORED_PHOTOS.has(src) ? 'Mejorada con IA' : 'Foto real';
+}
 
 /* ----------------------------------------------------------------
    DATOS DE LA SEDE (anexo de infraestructura 2026)

@@ -484,7 +484,7 @@ function showLb() {
   if (original) {
     const link = originalLink(original);
     link.style.color = 'inherit';
-    $('#lbCap').append(' · Mejorada con IA · ', link);
+    $('#lbCap').append(' · ' + photoLabel(src) + ' · ', link);
   }
   $('#lbPrev').hidden = $('#lbNext').hidden = lb.list.length < 2;
 }

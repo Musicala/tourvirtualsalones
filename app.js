@@ -394,7 +394,7 @@ function openSheet(id) {
   }
   const photo = photosOf(s.id)[0];
   const original = RESTORED_PHOTOS.get(photo);
-  if (original) $('#roomLinks').prepend(originalLink(original, 'Mejorada con IA · Ver original'));
+  if (original) $('#roomLinks').prepend(originalLink(original, photoLabel(photo) + ' · Ver original'));
   $('#sheetPhoto').hidden = !photo;
   if (photo) { $('#sheetPhoto').src = photo; $('#sheetPhoto').alt = `Foto de ${s.name}`; }
 
